@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif; text-align:center; background:#f4f4f4; margin:0; padding-bottom: 100px;">
+
+    <div style="background:#002366; color:white; padding:20px;">
+        <h1>GEMIMAH RENTALS</h1>
+        <p>Connecting Landlords and Tenants in Rwanda</p>
+    </div>
+
+    <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; padding:20px;">
+        
+        <div style="background:white; width:350px; padding:20px; border-radius:10px; border:3px solid #FF8C00;">
+            <h2 style="color:#002366;">Landlord: Post House</h2>
+            <input type="text" id="hName" placeholder="House Name" style="width:90%; padding:10px; margin:5px;">
+            <input type="text" id="hPrice" placeholder="Price (RWF)" style="width:90%; padding:10px; margin:5px;">
+            <input type="text" id="hImg" placeholder="Paste Image Link here" style="width:90%; padding:10px; margin:5px;">
+            <button onclick="addHouse()" style="background:#FF8C00; color:white; width:95%; padding:12px; border:none; font-weight:bold; cursor:pointer; margin-top:10px;">POST PROPERTY</button>
+        </div>
+
+        <div style="background:white; width:350px; padding:20px; border-radius:10px; border:3px solid #002366;">
+            <h2 style="color:#002366;">Customer: Request a House</h2>
+            <p style="font-size:12px; color:#666;">Fill this, and the owner will contact you privately.</p>
+            <input type="text" id="cName" placeholder="Your Name" style="width:90%; padding:10px; margin:5px;">
+            <input type="text" id="cLoc" placeholder="Desired Location" style="width:90%; padding:10px; margin:5px;">
+            <textarea id="cDesc" placeholder="What kind of house do you need?" style="width:90%; height:60px; padding:10px; margin:5px; font-family:sans-serif;"></textarea>
+            <button onclick="addRequest()" style="background:#002366; color:white; width:95%; padding:12px; border:none; font-weight:bold; cursor:pointer;">SEND REQUEST</button>
+        </div>
+    </div>
+
+    <hr style="width:80%; margin:20px auto;">
+
+    <input type="text" id="searchInput" onkeyup="searchHouses()" placeholder="Search houses by name..." style="width:300px; padding:12px; border-radius:25px; border:1px solid #ccc; margin-bottom:20px;">
+    
+    <h2>Available Houses</h2>
+    <div id="houseList" style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; padding:20px;"></div>
+
+    <div style="margin-top:100px; background:#333; color:white; padding:40px 20px;">
+        <h2 style="color:#FF8C00;">OWNER'S PRIVATE DASHBOARD</h2>
+        <p>This section is for your eyes only. New customer requests appear here.</p>
+        <div id="requestList" style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; padding:20px;">
+            <p id="noRequests">No new requests yet.</p>
+        </div>
+    </div>
+
+    <script>
+        // REPLACE WITH YOUR NUMBER
+        const MY_PHONE_NUMBER = "250799396866"; 
+
+        function addHouse() {
+            const name = document.getElementById('hName').value;
+            const price = document.getElementById('hPrice').value;
+            const img = document.getElementById('hImg').value || 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400';
+            
+            if(name == "" || price == "") { alert("Fill Name and Price"); return; }
+
+            const houseId = 'house-' + Date.now();
+            const card = `
+                <div id="${houseId}" class="house-card" style="background:white; padding:15px; border-radius:10px; width:220px; box-shadow:0 4px 8px rgba(0,0,0,0.1); position:relative; color: black;">
+                    <button onclick="deleteItem('${houseId}')" style="position:absolute; top:5px; right:5px; background:red; color:white; border:none; border-radius:50%; cursor:pointer; width:25px; height:25px;">X</button>
+                    <img src="${img}" style="width:100%; border-radius:8px; height:150px; object-fit:cover;">
+                    <h3 style="color:#FF8C00;">${price} RWF</h3>
+                    <p class="house-title"><strong>${name}</strong></p>
+                    <a href="https://wa.me/${MY_PHONE_NUMBER}?text=I am interested in ${name}" target="_blank" style="text-decoration:none; background:#25D366; color:white; padding:10px; display:block; border-radius:5px; font-weight:bold;">WhatsApp Chat</a>
+                </div>`;
+            
+            document.getElementById('houseList').innerHTML += card;
+            document.getElementById('hName').value = ""; document.getElementById('hPrice').value = ""; document.getElementById('hImg').value = "";
+        }
+
+        function addRequest() {
+            const name = document.getElementById('cName').value;
+            const loc = document.getElementById('cLoc').value;
+            const desc = document.getElementById('cDesc').value;
+
+            if(name == "" || loc == "") { alert("Please fill Name and Location"); return; }
+
+            // Hide the "No requests" message
+            if(document.getElementById('noRequests')) { document.getElementById('noRequests').remove(); }
+
+            const reqId = 'req-' + Date.now();
+            const req = `
+                <div id="${reqId}" style="background:white; color:black; padding:15px; border-radius:10px; width:280px; text-align:left; border-left: 5px solid #FF8C00; position:relative;">
+                    <button onclick="deleteItem('${reqId}')" style="position:absolute; top:5px; right:5px; background:#ddd; border:none; border-radius:50%; cursor:pointer; width:20px; height:20px;">x</button>
+                    <h4 style="margin:0; color:#002366;">From: ${name}</h4>
+                    <p style="margin:5px 0; font-size:14px;"><strong>Location:</strong> ${loc}</p>
+                    <p style="font-size:13px; background:#f9f9f9; padding:10px; border-radius:5px;">${desc}</p>
+                    <small style="color:gray;">Just now</small>
+                </div>`;
+
+            document.getElementById('requestList').innerHTML += req;
+            
+            alert("Your request has been sent privately to Gemimah Rentals!");
+            document.getElementById('cName').value = ""; document.getElementById('cLoc').value = ""; document.getElementById('cDesc').value = "";
+        }
+
+        function searchHouses() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.getElementsByClassName('house-card');
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].querySelector(".house-title").innerText.toLowerCase();
+                cards[i].style.display = title.includes(input) ? "" : "none";
+            }
+        }
+
+        function deleteItem(id) { document.getElementById(id).remove(); }
+    </script>
+
+</body>
+</html>
